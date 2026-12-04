@@ -1,0 +1,11 @@
+{
+  "version": "3.4.1",
+  "release_tag": "JSEngine-3.4.1",
+  "date": "2026-12-04",
+  "jars": [
+    "JSEngine-3.4.1.jar"
+  ],
+  "latest_jars": [
+    "JSEngine-latest.jar"
+  ]
+}
