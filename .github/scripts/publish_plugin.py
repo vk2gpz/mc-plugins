@@ -177,10 +177,20 @@ def main():
     # Plugin folder: README (+ linked assets) and release.json. Rebuilt from scratch each time.
     shutil.rmtree(dest, ignore_errors=True)
     dest.mkdir()
-    r = gh("api", f"repos/{src}/readme?ref={urllib.parse.quote(tag)}",
-           "-H", "Accept: application/vnd.github.raw", check=False)
-    readme = r.stdout.decode() if r.returncode == 0 else f"# {plugin}\n\n{info['body'] or ''}\n"
-    readme = process_links(readme, src, tag, dest)
+    # README at the tag; if the tag predates the README, use the default branch's README.
+    readme, ref = None, tag
+    for ref in (tag, None):
+        q = f"?ref={urllib.parse.quote(ref)}" if ref else ""
+        r = gh("api", f"repos/{src}/readme{q}", "-H", "Accept: application/vnd.github.raw", check=False)
+        if r.returncode == 0:
+            readme = r.stdout.decode()
+            break
+    if readme is None:
+        readme, ref = f"# {plugin}\n\n{info['body'] or ''}\n", tag
+    elif ref is None:
+        ref = json.loads(gh("api", f"repos/{src}").stdout)["default_branch"]
+        print(f"No README at {tag}: using the one on {ref}")
+    readme = process_links(readme, src, ref, dest)
     base = f"https://github.com/{OWNER_REPO}/releases"
     banner = (f"> **Download:** [{plugin} {version}]({base}/tag/{release_tag}) · "
               f"[always-latest jar]({latest_url(plugin, latest_jars[0])}) · "
