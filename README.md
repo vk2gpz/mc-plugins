@@ -22,4 +22,5 @@ Developer libraries used by these plugins are published at <https://repo.vk2gpz.
 <!-- plugins:start -->
 | Plugin | Latest | Released |
 |---|---|---|
+| [MineResetLite](MineResetLite/) | [6.1.0](https://github.com/vk2gpz/mc-plugins/releases/tag/MineResetLite-6.1.0) | 2026-12-03 |
 <!-- plugins:end -->
