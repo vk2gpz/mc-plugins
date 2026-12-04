@@ -19,6 +19,7 @@ Developer libraries used by these plugins are published at <https://repo.vk2gpz.
 
 ## Plugins
 
-| Plugin | Description | Latest |
+<!-- plugins:start -->
+| Plugin | Latest | Released |
 |---|---|---|
-| | | |
+<!-- plugins:end -->

@@ -1,0 +1,70 @@
+# Reusable workflow, called from each plugin repository when it publishes a release.
+# Copies the plugin's README (and the images/licence it links to) into <Plugin>/ and
+# re-publishes the release's jar as the release <Plugin>-<version> here. No source code.
+name: Publish plugin release
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag in the plugin repository (e.g. v6.1.0)
+        type: string
+        required: true
+      plugin:
+        description: Folder/release name here (default: the plugin repository's name)
+        type: string
+        default: ''
+    secrets:
+      MC_PLUGINS_TOKEN:
+        description: Token with Contents read/write on vk2gpz/mc-plugins
+        required: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: mc-plugins-${{ github.repository }}
+    steps:
+      - name: Check out mc-plugins
+        uses: actions/checkout@v4
+        with:
+          repository: vk2gpz/mc-plugins
+          token: ${{ secrets.MC_PLUGINS_TOKEN }}
+          path: mc-plugins
+
+      - name: Copy README and jar
+        working-directory: mc-plugins
+        env:
+          GH_TOKEN: ${{ github.token }}   # reads the (private) plugin repository
+          TAG: ${{ inputs.tag }}
+          PLUGIN: ${{ inputs.plugin }}
+        run: python3 .github/scripts/publish_plugin.py "$GITHUB_REPOSITORY" "$TAG" "$PLUGIN"
+
+      - name: Commit and push
+        working-directory: mc-plugins
+        run: |
+          . dist/release.env
+          git config user.name vk2gpz
+          git config user.email vk2gpz@users.noreply.github.com
+          git add -A -- "$PLUGIN" README.md
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "$PLUGIN $VERSION"
+          for i in 1 2 3 4 5; do
+            git push origin HEAD:main && exit 0
+            sleep $((i * 5)); git pull --rebase origin main
+          done
+          exit 1
+
+      - name: Create or update release
+        working-directory: mc-plugins
+        env:
+          GH_TOKEN: ${{ secrets.MC_PLUGINS_TOKEN }}
+        run: |
+          . dist/release.env
+          if gh release view "$RELEASE_TAG" -R vk2gpz/mc-plugins >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" dist/*.jar --clobber -R vk2gpz/mc-plugins
+            gh release edit "$RELEASE_TAG" --notes-file dist/notes.md --prerelease="$PRERELEASE" -R vk2gpz/mc-plugins
+          else
+            gh release create "$RELEASE_TAG" dist/*.jar -R vk2gpz/mc-plugins --target main \
+              --title "$PLUGIN $VERSION" --notes-file dist/notes.md --prerelease="$PRERELEASE"
+          fi
