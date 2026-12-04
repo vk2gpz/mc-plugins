@@ -136,6 +136,12 @@ def main():
         sys.exit(__doc__)
     src, tag = sys.argv[1], sys.argv[2]
     plugin = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] else src.split("/")[1]
+    # Paid plugins must never be published here (public jar). plugin-publisher marks them in
+    # .github/publish.yml with "paid: true"; the default branch is what counts.
+    cfg = raw(src, ".github/publish.yml", "HEAD")
+    if cfg and re.search(rb"^paid:\s*true\b", cfg, re.M):
+        sys.exit(f"REFUSED: {src} is a paid plugin (.github/publish.yml: paid: true); "
+                 "paid plugins are never published to mc-plugins.")
     if not re.fullmatch(r"[A-Za-z0-9._-]+", plugin):
         sys.exit(f"bad plugin name {plugin!r}")
     version = re.sub(r"^[vV]", "", tag)
