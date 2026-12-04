@@ -1,6 +1,8 @@
 # Reusable workflow, called from each plugin repository when it publishes a release.
 # Copies the plugin's README (and the images/licence it links to) into <Plugin>/ and
 # re-publishes the release's jar as the release <Plugin>-<version> here. No source code.
+# A stable release also replaces the jar in the fixed release <Plugin>-latest, so
+# .../releases/download/<Plugin>-latest/<Plugin>-latest.jar is a permanent download link.
 name: Publish plugin release
 
 on:
@@ -67,4 +69,21 @@ jobs:
           else
             gh release create "$RELEASE_TAG" dist/*.jar -R vk2gpz/mc-plugins --target main \
               --title "$PLUGIN $VERSION" --notes-file dist/notes.md --prerelease="$PRERELEASE"
+          fi
+
+      - name: Update <Plugin>-latest release
+        working-directory: mc-plugins
+        env:
+          GH_TOKEN: ${{ secrets.MC_PLUGINS_TOKEN }}
+        run: |
+          . dist/release.env
+          if [ "$LATEST" != true ]; then echo "Not updating $PLUGIN-latest"; exit 0; fi
+          TAG="$PLUGIN-latest"
+          NOTES="Always the newest stable $PLUGIN, currently **$VERSION** ([release notes](https://github.com/vk2gpz/mc-plugins/releases/tag/$RELEASE_TAG)). This link never changes."
+          if gh release view "$TAG" -R vk2gpz/mc-plugins >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/latest/*.jar --clobber -R vk2gpz/mc-plugins
+            gh release edit "$TAG" --title "$PLUGIN (latest: $VERSION)" --notes "$NOTES" -R vk2gpz/mc-plugins
+          else
+            gh release create "$TAG" dist/latest/*.jar -R vk2gpz/mc-plugins --target main \
+              --title "$PLUGIN (latest: $VERSION)" --notes "$NOTES" --latest=false
           fi

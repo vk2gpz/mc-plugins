@@ -4,5 +4,8 @@
   "date": "2026-11-29",
   "jars": [
     "Item2Chat-7.9.0.jar"
+  ],
+  "latest_jars": [
+    "Item2Chat-latest.jar"
   ]
 }

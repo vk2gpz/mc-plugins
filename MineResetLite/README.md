@@ -1,4 +1,4 @@
-> **Download:** [MineResetLite 6.1.0](https://github.com/vk2gpz/mc-plugins/releases/tag/MineResetLite-6.1.0) · [all versions](https://github.com/vk2gpz/mc-plugins/releases?q=MineResetLite-&expanded=true)
+> **Download:** [MineResetLite 6.1.0](https://github.com/vk2gpz/mc-plugins/releases/tag/MineResetLite-6.1.0) · [always-latest jar](https://github.com/vk2gpz/mc-plugins/releases/download/MineResetLite-latest/MineResetLite-latest.jar) · [all versions](https://github.com/vk2gpz/mc-plugins/releases?q=MineResetLite-&expanded=true)
 
 MineResetLite
 =============

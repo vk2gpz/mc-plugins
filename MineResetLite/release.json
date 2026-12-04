@@ -4,5 +4,8 @@
   "date": "2026-12-03",
   "jars": [
     "MineResetLite-6.1.0.jar"
+  ],
+  "latest_jars": [
+    "MineResetLite-latest.jar"
   ]
 }

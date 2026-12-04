@@ -1,4 +1,4 @@
-> **Download:** [Item2Chat 7.9.0](https://github.com/vk2gpz/mc-plugins/releases/tag/Item2Chat-7.9.0) · [all versions](https://github.com/vk2gpz/mc-plugins/releases?q=Item2Chat-&expanded=true)
+> **Download:** [Item2Chat 7.9.0](https://github.com/vk2gpz/mc-plugins/releases/tag/Item2Chat-7.9.0) · [always-latest jar](https://github.com/vk2gpz/mc-plugins/releases/download/Item2Chat-latest/Item2Chat-latest.jar) · [all versions](https://github.com/vk2gpz/mc-plugins/releases?q=Item2Chat-&expanded=true)
 
 # Item2Chat
 

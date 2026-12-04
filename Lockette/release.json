@@ -4,5 +4,8 @@
   "date": "2026-12-03",
   "jars": [
     "Lockette-4.1.0.jar"
+  ],
+  "latest_jars": [
+    "Lockette-latest.jar"
   ]
 }

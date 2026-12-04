@@ -12,6 +12,12 @@ GH_TOKEN must be able to read the plugin repo. The script
   * writes <Plugin>/release.json and refreshes the plugin table in the root README.md,
   * downloads the release's jar(s) into ./dist and writes ./dist/notes.md, ./dist/release.env
 for the workflow to create the release <Plugin>-<version>.
+
+It also copies each jar to ./dist/latest/<name with the version replaced by "latest">, e.g.
+<Plugin>-latest.jar, for the fixed release <Plugin>-latest. release.env says LATEST=true only
+when this is not a prerelease and its version is not older than the one published before, so
+https://github.com/vk2gpz/mc-plugins/releases/download/<Plugin>-latest/<Plugin>-latest.jar always
+serves the newest stable jar.
 """
 import json
 import os
@@ -95,14 +101,26 @@ def process_links(text, src, tag, dest):
     return text
 
 
+def version_key(v):
+    """Sort key for versions such as 6.1.0, 6.1.0-SNAPSHOT, 7.10.2."""
+    return [(0, int(x), "") if x.isdigit() else (1, 0, x) for x in re.split(r"[.\-+]", v)]
+
+
+def latest_url(plugin, jar_name):
+    return f"https://github.com/{OWNER_REPO}/releases/download/{plugin}-latest/{jar_name}"
+
+
 def update_index(root):
     rows = []
     for meta in sorted(root.glob("*/release.json"), key=lambda p: p.parent.name.lower()):
         d = json.loads(meta.read_text())
         name = meta.parent.name
         rel = f"https://github.com/{OWNER_REPO}/releases/tag/{d['release_tag']}"
-        rows.append(f"| [{name}]({urllib.parse.quote(name)}/) | [{d['version']}]({rel}) | {d['date']} |")
-    table = "\n".join(["| Plugin | Latest | Released |", "|---|---|---|", *rows])
+        jar = d.get("latest_jars", [f"{name}-latest.jar"])[0]
+        rows.append(f"| [{name}]({urllib.parse.quote(name)}/) | [{d['version']}]({rel}) "
+                    f"| [{jar}]({latest_url(name, jar)}) | {d['date']} |")
+    table = "\n".join(["| Plugin | Latest | Always-latest jar | Released |",
+                        "|---|---|---|---|", *rows])
     readme = root / "README.md"
     text = readme.read_text()
     if START in text and END in text:
@@ -138,8 +156,25 @@ def main():
     if not jars:
         sys.exit(f"release {tag} of {src} has no plugin jar attached")
 
-    # Plugin folder: README (+ linked assets) and release.json. Rebuilt from scratch each time.
+    # Copies named <...>-latest.jar for the fixed release <Plugin>-latest.
+    latest_dir = dist / "latest"
+    latest_dir.mkdir()
+    latest_jars = []
+    for j in jars:
+        name = j.name.replace(version, "latest") if version in j.name else f"{j.stem}-latest.jar"
+        shutil.copy2(j, latest_dir / name)
+        latest_jars.append(name)
+
+    # Update <Plugin>-latest only for a stable release not older than the last one published.
     dest = root / plugin
+    prev = dest / "release.json"
+    prev_version = json.loads(prev.read_text()).get("version") if prev.exists() else None
+    is_latest = not info["isPrerelease"] and (
+        prev_version is None or version_key(version) >= version_key(prev_version))
+    if not is_latest:
+        print(f"{version} is older than {prev_version} or a prerelease: {plugin}-latest unchanged")
+
+    # Plugin folder: README (+ linked assets) and release.json. Rebuilt from scratch each time.
     shutil.rmtree(dest, ignore_errors=True)
     dest.mkdir()
     r = gh("api", f"repos/{src}/readme?ref={urllib.parse.quote(tag)}",
@@ -148,18 +183,20 @@ def main():
     readme = process_links(readme, src, tag, dest)
     base = f"https://github.com/{OWNER_REPO}/releases"
     banner = (f"> **Download:** [{plugin} {version}]({base}/tag/{release_tag}) · "
+              f"[always-latest jar]({latest_url(plugin, latest_jars[0])}) · "
               f"[all versions]({base}?q={urllib.parse.quote(plugin + '-')}&expanded=true)\n\n")
     (dest / "README.md").write_text(banner + readme)
     (dest / "release.json").write_text(json.dumps({
         "version": version, "release_tag": release_tag,
         "date": (info.get("publishedAt") or "")[:10],
-        "jars": [j.name for j in jars]}, indent=2) + "\n")
+        "jars": [j.name for j in jars], "latest_jars": latest_jars}, indent=2) + "\n")
     update_index(root)
 
     (dist / "notes.md").write_text(info["body"] or f"{plugin} {version}")
     (dist / "release.env").write_text(
         f"PLUGIN={plugin}\nVERSION={version}\nRELEASE_TAG={release_tag}\n"
-        f"PRERELEASE={'true' if info['isPrerelease'] else 'false'}\n")
+        f"PRERELEASE={'true' if info['isPrerelease'] else 'false'}\n"
+        f"LATEST={'true' if is_latest else 'false'}\n")
     print(f"Prepared {release_tag}: {', '.join(j.name for j in jars)}")
 
 

@@ -1,4 +1,4 @@
-> **Download:** [Lockette 4.1.0](https://github.com/vk2gpz/mc-plugins/releases/tag/Lockette-4.1.0) · [all versions](https://github.com/vk2gpz/mc-plugins/releases?q=Lockette-&expanded=true)
+> **Download:** [Lockette 4.1.0](https://github.com/vk2gpz/mc-plugins/releases/tag/Lockette-4.1.0) · [always-latest jar](https://github.com/vk2gpz/mc-plugins/releases/download/Lockette-latest/Lockette-latest.jar) · [all versions](https://github.com/vk2gpz/mc-plugins/releases?q=Lockette-&expanded=true)
 
 # Lockette
 
