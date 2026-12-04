@@ -11,7 +11,7 @@ on:
         type: string
         required: true
       plugin:
-        description: Folder/release name here (default: the plugin repository's name)
+        description: "Folder/release name here (default is the plugin repository's name)"
         type: string
         default: ''
     secrets:
